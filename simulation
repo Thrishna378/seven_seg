@@ -1,0 +1,67 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date: 09.12.2025 16:46:18
+// Design Name: 
+// Module Name: seven_seg_counter
+// Project Name: 
+// Target Devices: 
+// Tool Versions: 
+// Description: 
+// 
+// Dependencies: 
+// 
+// Revision:
+// Revision 0.01 - File Created
+// Additional Comments:
+// 
+//////////////////////////////////////////////////////////////////////////////////
+
+
+module seven_seg_counter(
+    input clk,             // 100 MHz clock
+    output reg [6:0] seg,  // 7-segment segments CA-CG
+    output reg [3:0] an    // Digit enables AN0-AN3
+);
+
+    reg [25:0] counter = 0; // Clock divider
+    reg [3:0] digit = 0;    // Digit to display 0-9
+
+    always @(posedge clk) begin
+        counter <= counter + 1;
+
+        // Slow down counting using MSB of counter
+        if (counter[25] == 1) begin
+            counter <= 0;
+            if (digit == 9)
+                digit <= 0;
+            else
+                digit <= digit + 1;
+        end
+    end
+
+    // 7-segment decoder (active low)
+    always @(*) begin
+        case(digit)
+            4'd0: seg = 7'b0000001;
+            4'd1: seg = 7'b1001111;
+            4'd2: seg = 7'b0010010;
+            4'd3: seg = 7'b0000110;
+            4'd4: seg = 7'b1001100;
+            4'd5: seg = 7'b0100100;
+            4'd6: seg = 7'b0100000;
+            4'd7: seg = 7'b0001111;
+            4'd8: seg = 7'b0000000;
+            4'd9: seg = 7'b0000100;
+            default: seg = 7'b1111111;
+        endcase
+    end
+
+    // Enable only first digit (AN0)
+    always @(*) begin
+        an = 4'b1110; // AN0 active low, others off
+    end
+
+endmodule
